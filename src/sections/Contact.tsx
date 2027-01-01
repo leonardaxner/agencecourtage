@@ -6,6 +6,7 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { trackLead } from '../lib/analytics'
 
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap'
@@ -64,6 +65,7 @@ function EnquiryForm({ mobile }: { mobile?: boolean }) {
   const [sent, setSent] = useState(false)
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    trackLead({ need: room, budget, form: 'Demande de financement' })
     setSent(true)
   }
   return (

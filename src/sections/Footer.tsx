@@ -96,6 +96,10 @@ function toTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+function openConsent() {
+  window.dispatchEvent(new Event('aurel:open-consent'))
+}
+
 /* --------------------------------------------------------------------------
    Desktop artboard (1600 × 680)
    -------------------------------------------------------------------------- */
@@ -128,6 +132,9 @@ function FooterDesktop() {
         <span className="flex gap-[28px]">
           <LinkA href="#top">Confidentialité</LinkA>
           <LinkA href="#top">Conditions</LinkA>
+          <button onClick={openConsent} className="transition-colors duration-500 hover:text-[#B5522E]">
+            Cookies
+          </button>
         </span>
         <button onClick={toTop} className="group flex items-center gap-[8px] font-medium text-[#1D1A17]">
           Retour en haut
@@ -164,7 +171,12 @@ function FooterMobile() {
           <GiantWord size={Math.min(useViewport().w * 0.24, 200)} />
         </div>
         <div className="mt-[20px] flex items-center justify-between border-t border-[#1D1A17]/10 pt-[16px] text-[12px] text-[#1D1A17]/55">
-          <span>© 2026 Aurel Finance AG</span>
+          <span className="flex items-center gap-[12px]">
+            © 2026 Aurel Finance AG
+            <button onClick={openConsent} className="underline underline-offset-2">
+              Cookies
+            </button>
+          </span>
           <button onClick={toTop} className="font-medium text-[#1D1A17]">
             Retour en haut ↑
           </button>

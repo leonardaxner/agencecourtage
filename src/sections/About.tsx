@@ -110,6 +110,8 @@ function StudioPhoto({ className = '' }: { className?: string }) {
         <img
           src={IMG.studio}
           alt="Main étalant des documents financiers et des plans sur un bureau en chêne"
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover object-[50%_60%] transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
         />
         <span className="absolute bottom-[12px] left-[12px] rounded-full bg-[#F7F3EF]/90 px-[12px] py-[5px] text-[12px] font-medium">

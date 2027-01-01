@@ -328,7 +328,7 @@ function DesktopNav({ show }: { show: boolean }) {
         <a href="#top" onClick={(e) => goTo(e, '#top')} className="font-['Allura',cursive] text-[40px] leading-none text-[#1D1B17]">
           Aurel
         </a>
-        <nav className="flex items-center gap-[40px]">
+        <nav aria-label="Navigation principale" className="flex items-center gap-[40px]">
           {NAV.map((n) => (
             <a
               key={n.label}
@@ -382,7 +382,7 @@ function MobileNav({ show }: { show: boolean }) {
           </button>
         </div>
         <div className="grid overflow-hidden transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: open ? '1fr' : '0fr' }}>
-          <nav className="min-h-0">
+          <nav aria-label="Navigation mobile" className="min-h-0">
             <div className="flex flex-col pb-[16px] pt-[4px]">
               {NAV.map((n) => (
                 <a

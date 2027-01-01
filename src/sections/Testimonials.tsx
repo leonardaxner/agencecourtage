@@ -76,6 +76,8 @@ function Card({ r, mobile }: { r: (typeof REVIEWS)[number]; mobile?: boolean }) 
         <img
           src={r.img}
           alt={`Portrait de ${r.name}`}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
           style={{ objectPosition: r.pos }}
         />

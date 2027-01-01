@@ -84,7 +84,7 @@ function Photo({ p, i, onActive }: { p: (typeof PROJECTS)[number]; i: number; on
   }, [i, onActive])
   return (
     <figure ref={fig} data-project={i} className="group absolute m-0 overflow-hidden bg-[#1F1A18]" style={at(80, TOP + i * (IMG_H + GAP), 1000, IMG_H)}>
-      <img ref={img} src={p.img} alt={p.alt} className="h-full w-full scale-[1.12] object-cover will-change-transform" style={{ objectPosition: p.pos }} />
+      <img ref={img} src={p.img} alt={p.alt} loading="lazy" decoding="async" className="h-full w-full scale-[1.12] object-cover will-change-transform" style={{ objectPosition: p.pos }} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[180px] bg-[linear-gradient(0deg,rgba(20,18,16,0.6),rgba(20,18,16,0))]" />
       <figcaption className="absolute bottom-[24px] left-[26px] right-[26px] flex items-end justify-between">
         <span>
@@ -190,7 +190,7 @@ function ProjectsMobile() {
         {PROJECTS.map((p) => (
           <Reveal key={p.name}>
             <figure className="relative m-0 overflow-hidden">
-              <img src={p.img} alt={p.alt} className="aspect-[4/3] w-full object-cover" style={{ objectPosition: p.pos }} />
+              <img src={p.img} alt={p.alt} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" style={{ objectPosition: p.pos }} />
               <div className="absolute inset-x-0 bottom-0 h-[110px] bg-[linear-gradient(0deg,rgba(20,18,16,0.6),rgba(20,18,16,0))]" />
               <figcaption className="absolute bottom-[14px] left-[14px] right-[14px]">
                 <span className="block text-[13px] text-[#EFE8E1]/75">

@@ -62,6 +62,8 @@ function PhotoStack({ active, className = '' }: { active: number; className?: st
           key={s.title}
           src={s.img}
           alt={s.alt}
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
           style={{
             opacity: i === active ? 1 : 0,
