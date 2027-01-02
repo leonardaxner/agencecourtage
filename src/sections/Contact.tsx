@@ -7,18 +7,16 @@
    ========================================================================== */
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { trackLead } from '../lib/analytics'
+import { useI18n } from '../i18n'
 
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap'
 
-const ROOMS = ['Crédit immobilier', 'Financement PME', 'Investissement', 'Refinancement', 'Mise en relation']
-const BUDGETS = ['< 500 k CHF', '500 k – 2 M CHF', '2 M CHF +', 'À définir']
-const DETAILS = [
-  { k: 'Cabinet', v: 'Landstrasse 24, 9490 Vaduz, Liechtenstein' },
-  { k: 'Email', v: 'bonjour@aurel-finance.li' },
-  { k: 'Téléphone', v: '+423 230 00 00' },
-  { k: 'Horaires', v: 'Lun–Ven, 9:00–18:00 (CET)' },
-]
+function useContactCopy() {
+  const { t } = useI18n()
+  const c = t.contact
+  return { c, ROOMS: c.needs, BUDGETS: c.budgets, DETAILS: c.details }
+}
 
 const FRAME_H = 840
 
@@ -60,7 +58,8 @@ const inputCls =
   'mt-[8px] w-full border-b border-[#1D1B17]/15 bg-transparent pb-[10px] text-[17px] text-[#1D1B17] outline-none transition-colors placeholder:text-[#1D1B17]/30 focus:border-[#B5522E]'
 
 function EnquiryForm({ mobile }: { mobile?: boolean }) {
-  const [room, setRoom] = useState('Crédit immobilier')
+  const { c, ROOMS, BUDGETS } = useContactCopy()
+  const [room, setRoom] = useState(ROOMS[0])
   const [budget, setBudget] = useState('')
   const [sent, setSent] = useState(false)
   const submit = (e: FormEvent) => {
@@ -76,23 +75,23 @@ function EnquiryForm({ mobile }: { mobile?: boolean }) {
         style={{ opacity: sent ? 0 : 1, transform: sent ? 'translateY(-16px)' : 'none', transition: 'all 600ms cubic-bezier(0.16,1,0.3,1)' }}
       >
         <div className={`grid gap-[24px] ${mobile ? '' : 'grid-cols-2'}`}>
-          <Field label="Votre nom">
-            <input required className={inputCls} placeholder="Claire Weber" />
+          <Field label={c.nameLabel}>
+            <input required className={inputCls} placeholder={c.namePlaceholder} />
           </Field>
-          <Field label="Email">
-            <input required type="email" className={inputCls} placeholder="claire@email.com" />
+          <Field label={c.emailLabel}>
+            <input required type="email" className={inputCls} placeholder={c.emailPlaceholder} />
           </Field>
         </div>
         <div>
-          <p className="mb-[10px] text-[14px] font-medium text-[#1D1B17]/60">Quel est votre besoin ?</p>
+          <p className="mb-[10px] text-[14px] font-medium text-[#1D1B17]/60">{c.needLabel}</p>
           <Chips items={ROOMS} value={room} onChange={setRoom} />
         </div>
         <div>
-          <p className="mb-[10px] text-[14px] font-medium text-[#1D1B17]/60">Montant envisagé</p>
+          <p className="mb-[10px] text-[14px] font-medium text-[#1D1B17]/60">{c.budgetLabel}</p>
           <Chips items={BUDGETS} value={budget} onChange={setBudget} />
         </div>
-        <Field label="Parlez-nous de votre projet">
-          <textarea rows={3} className={`${inputCls} resize-none`} placeholder="Achat d’un appartement à Vaduz, apport de 20 %, signature prévue au printemps…" />
+        <Field label={c.messageLabel}>
+          <textarea rows={3} className={`${inputCls} resize-none`} placeholder={c.messagePlaceholder} />
         </Field>
         <div className={`flex items-center gap-[18px] ${mobile ? 'flex-col items-stretch' : ''}`}>
           <button
@@ -101,25 +100,25 @@ function EnquiryForm({ mobile }: { mobile?: boolean }) {
           >
             <span className="absolute inset-0 origin-left scale-x-0 bg-[#B5522E] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" />
             <span className="relative block h-[1.3em] overflow-hidden leading-[1.3em]">
-              <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">Envoyer la demande</span>
+              <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">{c.submit}</span>
               <span className="absolute left-0 top-full block w-full text-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">
-                Envoyer la demande
+                {c.submit}
               </span>
             </span>
           </button>
-          <p className="text-[13px] leading-[1.4] text-[#1D1B17]/50">Réponse sous un jour ouvrable, sans engagement.</p>
+          <p className="text-[13px] leading-[1.4] text-[#1D1B17]/50">{c.note}</p>
         </div>
       </form>
       <div
         className="absolute inset-0 flex flex-col items-center justify-center p-[36px] text-center"
         style={{ opacity: sent ? 1 : 0, pointerEvents: sent ? 'auto' : 'none', transform: sent ? 'none' : 'translateY(16px)', transition: 'all 700ms cubic-bezier(0.16,1,0.3,1) 150ms' }}
       >
-        <p className="text-[40px] font-semibold tracking-[-0.03em] text-[#1D1B17]">Merci, demande reçue.</p>
+        <p className="text-[40px] font-semibold tracking-[-0.03em] text-[#1D1B17]">{c.successTitle}</p>
         <p className="mt-[12px] max-w-[360px] text-[17px] leading-[1.5] text-[#1D1B17]/70">
-          Nous vous répondons sous un jour ouvrable, avec une première lecture de votre besoin et un créneau pour en parler.
+          {c.successText}
         </p>
         <button onClick={() => setSent(false)} className="mt-[20px] text-[14px] font-semibold underline underline-offset-4">
-          Envoyer une autre demande
+          {c.sendAnother}
         </button>
       </div>
     </div>
@@ -130,22 +129,23 @@ function EnquiryForm({ mobile }: { mobile?: boolean }) {
    Desktop artboard (1600 × 840)
    -------------------------------------------------------------------------- */
 function ContactDesktop() {
+  const { c, DETAILS } = useContactCopy()
   return (
     <Artboard id="contact" height={FRAME_H} className="bg-[#EAE3D9]">
       <Reveal style={at(80, 104)}>
-        <Label>Commencer un dossier</Label>
+        <Label>{c.label}</Label>
       </Reveal>
 
       <Reveal delay={120} style={at(80, 150, 720)}>
         <h2 className="text-[104px] font-medium leading-[0.98] tracking-[-0.045em]">
-          Parlons de
+          {c.heading1}
           <br />
-          votre <span className="text-[#B5522E]">projet.</span>
+          {c.heading2Plain}<span className="text-[#B5522E]">{c.heading2Accent}</span>
         </h2>
       </Reveal>
       <Reveal delay={220} style={at(80, 410, 520)}>
         <p className="text-[19px] leading-[1.55] text-[#1D1B17]/70">
-          Partagez quelques lignes sur votre besoin, votre calendrier et votre situation. Nous revenons vers vous avec un créneau et une première lecture de votre dossier.
+          {c.intro}
         </p>
       </Reveal>
       <div className="absolute grid grid-cols-2 gap-x-[40px] gap-y-[28px]" style={at(80, 560, 640)}>
@@ -168,16 +168,17 @@ function ContactDesktop() {
    Mobile
    -------------------------------------------------------------------------- */
 function ContactMobile() {
+  const { c, DETAILS } = useContactCopy()
   return (
     <section id="contact" className="bg-[#EAE3D9] px-[20px] pb-[64px] pt-[64px] md:px-[40px] md:pb-[88px] md:pt-[88px]">
       <div className="mx-auto max-w-[680px]">
         <Reveal>
-          <Label>Commencer un dossier</Label>
+          <Label>{c.label}</Label>
           <h2 className="mt-[16px] text-[50px] font-medium leading-[1] tracking-[-0.045em]">
-            Parlons de votre <span className="text-[#B5522E]">projet.</span>
+            {c.heading1} {c.heading2Plain}<span className="text-[#B5522E]">{c.heading2Accent}</span>
           </h2>
           <p className="mt-[16px] text-[16px] leading-[1.55] text-[#1D1B17]/70">
-            Partagez quelques lignes sur votre besoin, votre calendrier et votre situation. Nous revenons vers vous avec un créneau et une première lecture de votre dossier.
+            {c.intro}
           </p>
         </Reveal>
         <Reveal delay={120} className="mt-[28px]">

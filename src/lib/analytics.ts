@@ -188,13 +188,17 @@ const has = (category: 'analytics' | 'marketing') => {
   return Boolean(c?.[category])
 }
 
+/** Active UI language (fr default, en, de) read from <html lang> */
+const language = () => document.documentElement.lang || 'fr'
+
 export function trackPageView() {
   const attr = getAttribution()
-  w().dataLayer?.push({ event: 'page_view', ...attr })
+  w().dataLayer?.push({ event: 'page_view', language: language(), ...attr })
   if (has('analytics')) {
     w().gtag?.('event', 'page_view', {
       page_location: window.location.href,
       page_title: document.title,
+      language: language(),
       ...attr,
     })
   }
@@ -229,6 +233,7 @@ export function trackLead(details: LeadDetails = {}) {
     need: details.need || '',
     budget: details.budget || '',
     currency: 'CHF',
+    language: language(),
     ...(typeof details.value === 'number' ? { value: details.value } : {}),
     ...attr,
   }

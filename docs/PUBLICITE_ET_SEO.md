@@ -99,7 +99,7 @@ https://aurel-finance.li/?utm_source=meta&utm_medium=paid_social&utm_campaign=cr
 - `index.html` : `lang="fr"`, title et meta description orientés « courtage en crédit Liechtenstein / Suisse », keywords, `robots`, canonical, `hreflang`, Open Graph, Twitter cards.
 - **Données structurées JSON-LD** (`@graph`) : `FinancialService` (adresse Vaduz, téléphone +423, email, horaires, zones desservies LI/CH/EU, fondateurs, catalogue des 5 services), `WebSite`, `WebPage`.
 - `public/sitemap.xml`, `public/robots.txt`, `public/site.webmanifest`, `public/favicon.svg` + PNG 192/512.
-- `src/lib/seo.ts` : synchronise canonical / OG / JSON-LD avec `VITE_SITE_URL` si le domaine change.
+- `src/i18n/index.tsx` : synchronise `lang`, title, meta, canonical, hreflang, OG / Twitter et JSON-LD avec la langue active et `VITE_SITE_URL` si le domaine change.
 - Performance : `preconnect` Google Fonts, `preload` du hero, `loading="lazy"` + `decoding="async"` sur les images hors écran.
 - Accessibilité : lien d’évitement « Aller au contenu », `aria-label` sur les navigations, alt descriptives, hiérarchie h1/h2 conservée.
 

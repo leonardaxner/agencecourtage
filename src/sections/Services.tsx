@@ -7,46 +7,15 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useI18n } from '../i18n'
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap'
 
-const SERVICES = [
-  {
-    title: 'Crédit immobilier',
-    text: 'Achat, construction ou refinancement en Suisse, au Liechtenstein et en Europe : nous comparons les taux, les amortissements et les conditions de chaque établissement.',
-    tags: ['Taux fixes & variables', 'Refinancement', 'Propriétaires'],
-    img: '/images/service-1.jpg',
-    alt: 'Mur de plâtre ensoleillé avec un dessin encadré et un lampadaire en lin',
-  },
-  {
-    title: 'Financement d’entreprise',
-    text: 'Crédits d’exploitation, investissements et lignes de trésorerie pour les PME et les indépendants, présentés avec un dossier structuré et défendable.',
-    tags: ['PME', 'Trésorerie', 'Crédit d’investissement'],
-    img: '/images/service-2.jpg',
-    alt: 'Bureau contemporain avec cloisonnage en chêne et table de réunion',
-  },
-  {
-    title: 'Investissement',
-    text: 'Structuration de portefeuilles et accès à des véhicules régulés, choisis selon votre horizon, votre fiscalité et votre profil de risque.',
-    tags: ['Allocation', 'Véhicules régulés', 'Long terme'],
-    img: '/images/service-3.jpg',
-    alt: 'Fauteuil en cuir argile auprès d’un lampadaire en laiton dans un bureau calme',
-  },
-  {
-    title: 'Courtage bancaire',
-    text: 'Nous identifions les banques, caisses et fonds agréés les plus adaptés à votre profil et orchestrons les échanges et la négociation en votre nom.',
-    tags: ['Réseau vérifié', 'Comparatif', 'Négociation'],
-    img: '/images/service-4.jpg',
-    alt: 'Table de réunion ensoleillée avec des dossiers et deux chaises en lin',
-  },
-  {
-    title: 'Suivi & conformité',
-    text: 'Vérification des documents, coordination des délais et accompagnement jusqu’au décaissement, dans le respect des règles applicables à chaque pays.',
-    tags: ['KYC & conformité', 'Suivi de dossier', 'Signature'],
-    img: '/images/service-5.jpg',
-    alt: 'Espace d’accueil lumineux avec canapé ivoire et bureau de consultation',
-  },
-]
+function useServicesCopy() {
+  const { t } = useI18n()
+  const sv = t.services
+  return { sv, SERVICES: sv.items }
+}
 
 const FRAME_H = 940
 const ROW_H = 100
@@ -55,6 +24,7 @@ const ROW_H = 100
    Pieces
    -------------------------------------------------------------------------- */
 function PhotoStack({ active, className = '' }: { active: number; className?: string }) {
+  const { SERVICES } = useServicesCopy()
   return (
     <div className={`relative overflow-hidden rounded-[24px] bg-[#E3D8CC] ${className}`}>
       {SERVICES.map((s, i) => (
@@ -97,6 +67,7 @@ function PhotoStack({ active, className = '' }: { active: number; className?: st
 }
 
 function ServiceRows({ active, setActive, size }: { active: number; setActive: (i: number) => void; size: 'lg' | 'sm' }) {
+  const { SERVICES } = useServicesCopy()
   const rowH = size === 'lg' ? ROW_H : 68
   return (
     <div className="relative">
@@ -146,6 +117,7 @@ function ServiceRows({ active, setActive, size }: { active: number; setActive: (
    Desktop artboard (1600 × 940)
    -------------------------------------------------------------------------- */
 function ServicesDesktop() {
+  const { sv } = useServicesCopy()
   const [active, setActive] = useState(0)
   return (
     <Artboard id="services" height={FRAME_H} className="bg-[#EDE7DD]">
@@ -153,10 +125,10 @@ function ServicesDesktop() {
         <PhotoStack active={active} className="h-[700px]" />
       </Reveal>
       <Reveal style={at(820, 120)}>
-        <Label>Nos solutions</Label>
+        <Label>{sv.label}</Label>
       </Reveal>
       <Reveal delay={120} style={at(820, 162, 700)}>
-        <h2 className="text-[46px] font-medium leading-[1.1] tracking-[-0.035em]">Un cabinet, de la première étude au décaissement.</h2>
+        <h2 className="text-[46px] font-medium leading-[1.1] tracking-[-0.035em]">{sv.heading}</h2>
       </Reveal>
       <Reveal delay={220} style={at(820, 318, 700)}>
         <ServiceRows active={active} setActive={setActive} size="lg" />
@@ -169,13 +141,14 @@ function ServicesDesktop() {
    Mobile & tablet
    -------------------------------------------------------------------------- */
 function ServicesMobile() {
+  const { sv } = useServicesCopy()
   const [active, setActive] = useState(0)
   return (
     <section id="services" className="bg-[#EDE7DD]">
       <div className="mx-auto max-w-[760px] px-[20px] pb-[64px] pt-[64px] md:px-[40px] md:pb-[88px] md:pt-[88px]">
         <Reveal>
-          <Label>Nos solutions</Label>
-          <h2 className="mt-[14px] text-[32px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[42px]">Un cabinet, de la première étude au décaissement.</h2>
+          <Label>{sv.label}</Label>
+          <h2 className="mt-[14px] text-[32px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[42px]">{sv.heading}</h2>
         </Reveal>
         <Reveal delay={120} className="mt-[26px]">
           <PhotoStack active={active} className="h-[440px] md:h-[560px]" />

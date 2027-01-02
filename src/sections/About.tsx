@@ -6,6 +6,7 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useI18n } from '../i18n'
 
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap'
@@ -14,18 +15,13 @@ const IMG = {
   studio: '/images/about.jpg',
 }
 
-const STATEMENT =
-  'Chaque dossier commence par l’écoute de votre projet et de votre situation. Ensuite, nous comparons les offres des établissements agréés en Europe et négocions les conditions, avec la même exigence que si c’était notre propre capital.'
-
 type IconName = 'sun' | 'leaf' | 'chair' | 'ruler' | 'tag' | 'calendar'
-const PROMISES: { icon: IconName; text: string }[] = [
-  { icon: 'sun', text: 'Une étude claire de votre capacité' },
-  { icon: 'chair', text: 'Un interlocuteur unique du début à la fin' },
-  { icon: 'leaf', text: 'Des partenaires agréés et vérifiés' },
-  { icon: 'ruler', text: 'Un dossier monté et présenté avec rigueur' },
-  { icon: 'tag', text: 'Des honoraires annoncés avant tout engagement' },
-  { icon: 'calendar', text: 'Un suivi hebdomadaire jusqu’à la signature' },
-]
+
+function useAboutCopy() {
+  const { t } = useI18n()
+  const a = t.about
+  return { a, STATEMENT: a.statement, PROMISES: a.promises as { icon: IconName; text: string }[] }
+}
 
 const FRAME_H = 900
 
@@ -104,18 +100,19 @@ function ScrollLitText({ text, className = '', style }: { text: string; classNam
 }
 
 function StudioPhoto({ className = '' }: { className?: string }) {
+  const { a } = useAboutCopy()
   return (
     <div className={`group rounded-[22px] bg-[#E7E0D5] p-[10px] ${className}`}>
       <div className="relative h-full overflow-hidden rounded-[14px]">
         <img
           src={IMG.studio}
-          alt="Main étalant des documents financiers et des plans sur un bureau en chêne"
+          alt={a.photoAlt}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover object-[50%_60%] transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
         />
         <span className="absolute bottom-[12px] left-[12px] rounded-full bg-[#F7F3EF]/90 px-[12px] py-[5px] text-[12px] font-medium">
-          Nos bureaux à Vaduz, Liechtenstein
+          {a.photoCaption}
         </span>
       </div>
     </div>
@@ -123,13 +120,14 @@ function StudioPhoto({ className = '' }: { className?: string }) {
 }
 
 function StudioButton() {
+  const { a } = useAboutCopy()
   return (
     <a href="#projects" className="group inline-flex items-center gap-[6px]">
       <span className="relative inline-flex h-[54px] items-center overflow-hidden rounded-full bg-[#1C1A16] px-[26px] text-[16px] font-medium text-[#F7F3EF] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[3px] group-active:scale-[0.97]">
         <span className="absolute inset-0 origin-left scale-x-0 bg-[#B5522E] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" />
         <span className="relative block h-[1.3em] overflow-hidden leading-[1.3em]">
-          <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">Découvrir le cabinet</span>
-          <span className="absolute left-0 top-full block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">Découvrir le cabinet</span>
+          <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">{a.button}</span>
+          <span className="absolute left-0 top-full block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">{a.button}</span>
         </span>
       </span>
       <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#B5522E] text-[#F7F3EF] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[3px] group-hover:rotate-[-45deg]">
@@ -145,10 +143,11 @@ function StudioButton() {
    Desktop artboard (1600 × 900)
    -------------------------------------------------------------------------- */
 function AboutDesktop() {
+  const { a, STATEMENT, PROMISES } = useAboutCopy()
   return (
     <Artboard id="studio" height={FRAME_H} className="bg-[#F2EFE9]">
       <Reveal style={at(80, 110)}>
-        <Label>À propos du cabinet</Label>
+        <Label>{a.label}</Label>
       </Reveal>
       <ScrollLitText text={STATEMENT} className="absolute text-[46px] font-medium leading-[1.2] tracking-[-0.03em] text-[#1C1A16]" style={at(80, 158, 920)} />
 
@@ -170,10 +169,8 @@ function AboutDesktop() {
         <StudioPhoto className="h-[520px]" />
       </Reveal>
       <Reveal delay={260} style={at(1120, 660, 400)}>
-        <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#1C1A16]">Claire von Rohr & Marc Delacroix</p>
-        <p className="mt-[6px] text-[15px] leading-[1.5] text-[#1C1A16]/60">
-          Fondateurs. Une ancienne analyste de crédit et un conseiller en financement qui relisent encore chaque dossier avant de le soumettre aux établissements.
-        </p>
+        <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#1C1A16]">{a.founders}</p>
+        <p className="mt-[6px] text-[15px] leading-[1.5] text-[#1C1A16]/60">{a.foundersBio}</p>
       </Reveal>
     </Artboard>
   )
@@ -183,11 +180,12 @@ function AboutDesktop() {
    Mobile & tablet
    -------------------------------------------------------------------------- */
 function AboutMobile() {
+  const { a, STATEMENT, PROMISES } = useAboutCopy()
   return (
     <section id="studio" className="bg-[#F2EFE9]">
       <div className="mx-auto max-w-[760px] px-[20px] pb-[72px] pt-[72px] md:px-[40px] md:pb-[96px] md:pt-[96px]">
         <Reveal>
-          <Label>À propos du cabinet</Label>
+          <Label>{a.label}</Label>
         </Reveal>
         <ScrollLitText text={STATEMENT} className="mt-[22px] text-[27px] font-medium leading-[1.22] tracking-[-0.025em] md:text-[38px]" />
         <Reveal className="mt-[32px]">
@@ -207,10 +205,8 @@ function AboutMobile() {
           <StudioButton />
         </Reveal>
         <Reveal className="mt-[36px]">
-          <p className="text-[19px] font-semibold tracking-[-0.02em]">Claire von Rohr & Marc Delacroix</p>
-          <p className="mt-[6px] text-[15px] leading-[1.5] text-[#1C1A16]/60">
-            Fondateurs. Une ancienne analyste de crédit et un conseiller en financement qui relisent encore chaque dossier avant de le soumettre aux établissements.
-          </p>
+          <p className="text-[19px] font-semibold tracking-[-0.02em]">{a.founders}</p>
+          <p className="mt-[6px] text-[15px] leading-[1.5] text-[#1C1A16]/60">{a.foundersBio}</p>
         </Reveal>
       </div>
     </section>

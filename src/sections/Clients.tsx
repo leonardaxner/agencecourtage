@@ -6,32 +6,12 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useI18n } from '../i18n'
 
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Allura&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap'
 
-const LINE_1 = 'Particuliers, entreprises et investisseurs.'
-const LINE_2 = 'La plupart arrivent par recommandation.'
-const NOTE = 'Nous accompagnons une quarantaine de dossiers par an, afin que chaque demande soit suivie personnellement de la première étude à la signature.'
-
 type Logo = { name: string; style: 'script' | 'serif' | 'caps' | 'round'; mark?: 'arch' | 'ring' | 'leaf' | 'grid' }
-const LOGOS: Logo[] = [
-  { name: 'Banque Valdun', style: 'serif', mark: 'arch' },
-  { name: 'NORDKAPITAL', style: 'caps' },
-  { name: 'caisse alpina', style: 'round', mark: 'leaf' },
-  { name: 'Maison Lampert', style: 'script' },
-  { name: 'Banque Sélène', style: 'serif', mark: 'grid' },
-  { name: 'meridian credit', style: 'round', mark: 'ring' },
-  { name: 'EUROFUND', style: 'caps', mark: 'arch' },
-  { name: 'Ländner Bank', style: 'serif' },
-]
-
-const STATS = [
-  { n: 850, suffix: '+', label: 'Dossiers aboutis' },
-  { n: 42, suffix: '', label: 'Établissements partenaires' },
-  { n: 12, suffix: '', label: 'Années d’expérience' },
-  { n: 5, suffix: ' j', label: 'Pour une première étude' },
-]
 
 const FRAME_H = 880
 
@@ -109,11 +89,18 @@ function CountUp({ to, suffix }: { to: number; suffix: string }) {
 /* --------------------------------------------------------------------------
    Desktop artboard (1600 × 880)
    -------------------------------------------------------------------------- */
+function useClientsCopy() {
+  const { t } = useI18n()
+  const c = t.clients
+  return { c, LINE_1: c.line1, LINE_2: c.line2, NOTE: c.note, LOGOS: c.logos as Logo[], STATS: c.stats }
+}
+
 function ClientsDesktop() {
+  const { c, LINE_1, LINE_2, NOTE, LOGOS, STATS } = useClientsCopy()
   return (
     <Artboard height={FRAME_H} className="bg-[#171513] text-[#EFE8E0]">
       <Reveal style={at(80, 104)}>
-        <Label tone="light">Notre réseau</Label>
+        <Label tone="light">{c.label}</Label>
       </Reveal>
       <Reveal delay={100} style={at(80, 150, 1040)}>
         <h2 className="text-[46px] font-medium leading-[1.15] tracking-[-0.03em]">
@@ -153,11 +140,12 @@ function ClientsDesktop() {
    Mobile & tablet
    -------------------------------------------------------------------------- */
 function ClientsMobile() {
+  const { c, LINE_1, LINE_2, NOTE, LOGOS, STATS } = useClientsCopy()
   return (
     <section className="bg-[#171513] text-[#EFE8E0]">
       <div className="mx-auto max-w-[760px] px-[20px] pb-[64px] pt-[64px] md:px-[40px] md:pb-[88px] md:pt-[88px]">
         <Reveal>
-          <Label tone="light">Notre réseau</Label>
+          <Label tone="light">{c.label}</Label>
           <h2 className="mt-[18px] text-[32px] font-medium leading-[1.1] tracking-[-0.03em] md:text-[46px]">
             {LINE_1} <span className="text-[#EFE8E0]/45">{LINE_2}</span>
           </h2>

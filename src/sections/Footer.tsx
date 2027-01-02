@@ -6,14 +6,15 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useRef, useState, useEffect, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useI18n } from '../i18n'
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap'
 
-const COLUMNS = [
-  { title: 'Cabinet', links: [['Le cabinet', '#studio'], ['Dossiers', '#projects'], ['Notre approche', '#top'], ['Contact', '#contact']] },
-  { title: 'Solutions', links: [['Crédit immobilier', '#services'], ['Financement d’entreprise', '#services'], ['Investissement', '#services'], ['Courtage bancaire', '#services']] },
-  { title: 'Suivre', links: [['LinkedIn', '#top'], ['Instagram', '#top'], ['X', '#top']] },
-]
+function useFooterCopy() {
+  const { t } = useI18n()
+  return { f: t.footer, COLUMNS: t.footer.columns as { title: string; links: [string, string][] }[] }
+}
+
 const WORD = 'AUREL'
 const FRAME_H = 680
 
@@ -39,6 +40,7 @@ function LinkA({ href, children }: { href: string; children: ReactNode }) {
 }
 
 function Newsletter() {
+  const { f } = useFooterCopy()
   const [done, setDone] = useState(false)
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -46,13 +48,13 @@ function Newsletter() {
   }
   return (
     <div>
-      <p className="text-[28px] font-medium leading-[1.1] tracking-[-0.035em]">Lettre du cabinet</p>
-      <p className="mt-[8px] text-[15px] text-[#1D1A17]/60">Une lettre par saison avec l’actualité des taux, les évolutions réglementaires et nos retours de terrain.</p>
+      <p className="text-[28px] font-medium leading-[1.1] tracking-[-0.035em]">{f.newsletterTitle}</p>
+      <p className="mt-[8px] text-[15px] text-[#1D1A17]/60">{f.newsletterText}</p>
       <form onSubmit={submit} className="mt-[18px] flex h-[54px] items-center rounded-full border border-[#1D1A17]/15 bg-[#FBF9F5] pl-[20px] pr-[6px]">
         <input
           required
           type="email"
-          placeholder={done ? 'Merci, vous êtes inscrit' : 'Votre email'}
+          placeholder={done ? f.newsletterDonePlaceholder : f.newsletterPlaceholder}
           disabled={done}
           className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#1D1A17]/40"
         />
@@ -61,7 +63,7 @@ function Newsletter() {
           className="group relative h-[42px] overflow-hidden rounded-full bg-[#B5522E] px-[18px] text-[14px] font-medium text-[#F6F2EE] transition-transform duration-500 hover:-translate-y-[2px] active:scale-[0.97]"
         >
           <span className="absolute inset-0 origin-left scale-x-0 bg-[#1D1A17] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" />
-          <span className="relative">{done ? 'Inscrit' : 'S’inscrire'}</span>
+          <span className="relative">{done ? f.subscribed : f.subscribe}</span>
         </button>
       </form>
     </div>
@@ -69,11 +71,12 @@ function Newsletter() {
 }
 
 function GiantWord({ size }: { size: number }) {
+  const { f } = useFooterCopy()
   const ref = useRef<HTMLDivElement>(null)
   const seen = useInView(ref)
   const on = seen || prefersReduced()
   return (
-    <div ref={ref} className="flex justify-center overflow-hidden" aria-label="Aurel">
+    <div ref={ref} className="flex justify-center overflow-hidden" aria-label={f.wordmarkLabel}>
       {WORD.split('').map((c, i) => (
         <span key={i} className="inline-block" style={{ clipPath: 'inset(-30% -30% 0 -30%)' }}>
           <span
@@ -104,6 +107,7 @@ function openConsent() {
    Desktop artboard (1600 × 680)
    -------------------------------------------------------------------------- */
 function FooterDesktop() {
+  const { f, COLUMNS } = useFooterCopy()
   return (
     <Artboard as="footer" height={FRAME_H} className="bg-[#F3EFE8]">
       <div className="absolute h-px bg-[#1D1A17]/10" style={at(80, 0, 1440)} />
@@ -128,16 +132,16 @@ function FooterDesktop() {
       </div>
 
       <div className="absolute flex items-center justify-between border-t border-[#1D1A17]/10 pt-[18px] text-[14px] text-[#1D1A17]/55" style={at(80, 610, 1440)}>
-        <span>© 2026 Aurel Finance AG. Tous droits réservés.</span>
+        <span>{f.copyright}</span>
         <span className="flex gap-[28px]">
-          <LinkA href="#top">Confidentialité</LinkA>
-          <LinkA href="#top">Conditions</LinkA>
+          <LinkA href="#top">{f.privacy}</LinkA>
+          <LinkA href="#top">{f.terms}</LinkA>
           <button onClick={openConsent} className="transition-colors duration-500 hover:text-[#B5522E]">
-            Cookies
+            {f.cookies}
           </button>
         </span>
         <button onClick={toTop} className="group flex items-center gap-[8px] font-medium text-[#1D1A17]">
-          Retour en haut
+          {f.toTop}
           <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#1D1A17] text-[#F6F2EE] transition-transform duration-500 group-hover:-translate-y-[3px]">↑</span>
         </button>
       </div>
@@ -149,6 +153,7 @@ function FooterDesktop() {
    Mobile
    -------------------------------------------------------------------------- */
 function FooterMobile() {
+  const { f, COLUMNS } = useFooterCopy()
   return (
     <footer className="bg-[#F3EFE8] px-[20px] pb-[28px] pt-[56px] md:px-[40px] md:pt-[72px]">
       <div className="mx-auto max-w-[760px]">
@@ -172,13 +177,13 @@ function FooterMobile() {
         </div>
         <div className="mt-[20px] flex items-center justify-between border-t border-[#1D1A17]/10 pt-[16px] text-[12px] text-[#1D1A17]/55">
           <span className="flex items-center gap-[12px]">
-            © 2026 Aurel Finance AG
+            {f.copyrightShort}
             <button onClick={openConsent} className="underline underline-offset-2">
-              Cookies
+              {f.cookies}
             </button>
           </span>
           <button onClick={toTop} className="font-medium text-[#1D1A17]">
-            Retour en haut ↑
+            {f.toTop} ↑
           </button>
         </div>
       </div>

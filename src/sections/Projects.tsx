@@ -7,56 +7,17 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useI18n } from '../i18n'
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap'
 
-const PROJECTS = [
-  {
-    name: 'Résidence am Stamm',
-    place: 'Vaduz',
-    meta: 'Crédit immobilier · 1,8 M CHF',
-    year: '2025',
-    img: '/images/project-1.jpg',
-    alt: 'Résidence contemporaine en pierre et bois dans la vallée du Rhin',
-    pos: '50% 60%',
-  },
-  {
-    name: 'Atelier Rheinpark',
-    place: 'Schaan',
-    meta: 'Crédit d’investissement · 620 k CHF',
-    year: '2024',
-    img: '/images/project-2.jpg',
-    alt: 'Atelier et bureaux modernes en verre et chêne clair',
-    pos: '50% 50%',
-  },
-  {
-    name: 'Villa am Berg',
-    place: 'Zug',
-    meta: 'Refinancement · 2,4 M CHF',
-    year: '2025',
-    img: '/images/hero.jpg',
-    alt: 'Intérieur lumineux avec table en chêne et vue sur les Alpes',
-    pos: '50% 55%',
-  },
-  {
-    name: 'Groupe Alpenrost',
-    place: 'St. Gallen',
-    meta: 'Financement PME · 1,1 M EUR',
-    year: '2024',
-    img: '/images/service-2.jpg',
-    alt: 'Espace de travail contemporain cloisonné en chêne',
-    pos: '50% 50%',
-  },
-  {
-    name: 'Portefeuille Helvetia',
-    place: 'Zurich',
-    meta: 'Structuration patrimoniale · 3,2 M CHF',
-    year: '2026',
-    img: '/images/about.jpg',
-    alt: 'Documents financiers et plans étalés sur un bureau en chêne',
-    pos: '50% 60%',
-  },
-]
+type Project = { name: string; place: string; meta: string; year: string; img: string; alt: string; pos: string }
+const PROJECT_COUNT = 5
+
+function useProjectsCopy() {
+  const { t } = useI18n()
+  return { pc: t.projects, PROJECTS: t.projects.items as Project[] }
+}
 
 const TOP = 120
 const IMG_H = 680
@@ -65,12 +26,12 @@ const BOTTOM = 120
 const LIST_Y = 380
 const ROW = 64
 const PANEL_X = 1130
-const FRAME_H = TOP + PROJECTS.length * (IMG_H + GAP) - GAP + BOTTOM
+const FRAME_H = TOP + PROJECT_COUNT * (IMG_H + GAP) - GAP + BOTTOM
 
 /* --------------------------------------------------------------------------
    One photo with a gentle compositor-driven parallax
    -------------------------------------------------------------------------- */
-function Photo({ p, i, onActive }: { p: (typeof PROJECTS)[number]; i: number; onActive: (i: number) => void }) {
+function Photo({ p, i, onActive }: { p: Project; i: number; onActive: (i: number) => void }) {
   const fig = useRef<HTMLElement>(null)
   const img = useRef<HTMLImageElement>(null)
   useViewAnim(img, fig, [{ transform: 'translate3d(0,-5%,0) scale(1.12)' }, { transform: 'translate3d(0,5%,0) scale(1.12)' }], 'cover 0%', 'cover 100%')
@@ -105,6 +66,7 @@ function Photo({ p, i, onActive }: { p: (typeof PROJECTS)[number]; i: number; on
    Desktop
    -------------------------------------------------------------------------- */
 function ProjectsDesktop() {
+  const { pc, PROJECTS } = useProjectsCopy()
   const { w, h } = useViewport()
   const s = w / 1600
   const stageH = h / s
@@ -131,16 +93,16 @@ function ProjectsDesktop() {
         <div className="pointer-events-auto sticky top-0 overflow-hidden" style={{ height: h }}>
           <div className="absolute left-0 top-0" style={{ width: 1600 - PANEL_X, height: stageH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
             <Reveal style={at(0, 120)}>
-              <Label tone="light">Dossiers sélectionnés</Label>
+              <Label tone="light">{pc.label}</Label>
             </Reveal>
             <Reveal delay={120} style={at(0, 160, 400)}>
-              <h2 className="text-[50px] font-medium leading-[1.04] tracking-[-0.035em]">Dossiers menés à bien</h2>
+              <h2 className="text-[50px] font-medium leading-[1.04] tracking-[-0.035em]">{pc.heading}</h2>
             </Reveal>
             <Reveal delay={200} style={at(0, 290, 380)}>
-              <p className="text-[16px] leading-[1.5] text-[#EFE8E1]/60">Financements immobiliers, entrepreneuriaux et patrimoniaux de ces trois dernières années.</p>
+              <p className="text-[16px] leading-[1.5] text-[#EFE8E1]/60">{pc.intro}</p>
             </Reveal>
 
-            <div className="absolute" style={at(0, LIST_Y, 390, ROW * PROJECTS.length)}>
+            <div className="absolute" style={at(0, LIST_Y, 390, ROW * PROJECT_COUNT)}>
               <span className="absolute left-0 top-0 h-full w-px bg-[#EFE8E1]/15" />
               <span
                 className="absolute left-0 top-0 w-[3px] bg-[#B5532E]"
@@ -165,7 +127,7 @@ function ProjectsDesktop() {
                 </button>
               ))}
             </div>
-            <p className="absolute text-[15px] text-[#EFE8E1]/50" style={at(0, LIST_Y + ROW * PROJECTS.length + 30, 390)}>
+            <p className="absolute text-[15px] text-[#EFE8E1]/50" style={at(0, LIST_Y + ROW * PROJECT_COUNT + 30, 390)}>
               {PROJECTS[active].place} · {PROJECTS[active].meta}
             </p>
           </div>
@@ -179,12 +141,13 @@ function ProjectsDesktop() {
    Mobile & tablet
    -------------------------------------------------------------------------- */
 function ProjectsMobile() {
+  const { pc, PROJECTS } = useProjectsCopy()
   return (
     <section id="projects" className="bg-[#141311] px-[20px] pb-[64px] pt-[64px] text-[#EFE8E1] md:px-[40px] md:pb-[88px] md:pt-[88px]">
       <Reveal>
-        <Label tone="light">Dossiers sélectionnés</Label>
-        <h2 className="mt-[14px] text-[40px] font-medium leading-[1.04] tracking-[-0.04em]">Dossiers menés à bien</h2>
-        <p className="mt-[12px] text-[16px] leading-[1.5] text-[#EFE8E1]/65">Financements immobiliers, entrepreneuriaux et patrimoniaux de ces trois dernières années.</p>
+        <Label tone="light">{pc.label}</Label>
+        <h2 className="mt-[14px] text-[40px] font-medium leading-[1.04] tracking-[-0.04em]">{pc.heading}</h2>
+        <p className="mt-[12px] text-[16px] leading-[1.5] text-[#EFE8E1]/65">{pc.intro}</p>
       </Reveal>
       <div className="mt-[32px] grid gap-[14px] md:grid-cols-2 md:gap-[18px]">
         {PROJECTS.map((p) => (

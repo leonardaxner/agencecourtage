@@ -7,6 +7,7 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { LOCALES, useI18n } from '../i18n'
 
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Allura&family=Inter+Tight:wght@400;500;600;700&display=swap'
@@ -15,16 +16,6 @@ const IMG = {
   hero: '/images/hero.jpg',
   card: '/images/card.jpg',
 }
-
-const NAV = [
-  { label: 'Cabinet', href: '#studio' },
-  { label: 'Solutions', href: '#services' },
-  { label: 'Dossiers', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
-]
-
-const FACTS_LEFT = ['Crédit immobilier', 'Financement d’entreprise', 'Investissement & patrimoine']
-const FACTS_RIGHT = ['Depuis 2014', '850+ dossiers aboutis', 'Vaduz, Liechtenstein']
 
 const CLAY = '#B5522E'
 const BONE = '#F3EEE9'
@@ -59,6 +50,7 @@ function useIntro() {
 }
 
 function Loader({ phase }: { phase: 'loading' | 'leaving' | 'done' }) {
+  const { t } = useI18n()
   const [draw, setDraw] = useState(false)
   const [fill, setFill] = useState(false)
   useEffect(() => {
@@ -90,7 +82,7 @@ function Loader({ phase }: { phase: 'loading' | 'leaving' | 'done' }) {
         transition: 'transform 1000ms cubic-bezier(0.76,0,0.24,1), border-radius 1000ms cubic-bezier(0.76,0,0.24,1)',
       }}
     >
-      <svg viewBox="0 0 600 220" className="w-[min(78vw,560px)]" aria-label="Aurel">
+      <svg viewBox="0 0 600 220" className="w-[min(78vw,560px)]" aria-label={t.hero.loaderLabel}>
         <text
           x="300"
           y="150"
@@ -103,14 +95,14 @@ function Loader({ phase }: { phase: 'loading' | 'leaving' | 'done' }) {
           strokeDasharray="2200"
           style={{ strokeDashoffset: draw ? 0 : 2200, transition: 'stroke-dashoffset 1900ms cubic-bezier(0.65,0,0.35,1), fill 700ms ease' }}
         >
-          Aurel
+          {t.hero.loaderLabel}
         </text>
       </svg>
       <p
         className="mt-[2px] text-[15px] text-[#1D1B17]/60"
         style={{ opacity: fill ? 1 : 0, transform: fill ? 'none' : 'translateY(8px)', transition: 'all 700ms ease' }}
       >
-        Courtage en crédit, Vaduz
+        {t.hero.loaderSubtitle}
       </p>
     </div>
   )
@@ -301,7 +293,38 @@ function goTo(e: React.MouseEvent, href: string) {
 
 const NAV_EASE = 'cubic-bezier(0.16,1,0.3,1)'
 
+/** Compact FR / EN / DE switch, same pill language as the nav itself. */
+function LangSwitch({ dark = false }: { dark?: boolean }) {
+  const { locale, setLocale, t } = useI18n()
+  return (
+    <div
+      className={`flex items-center gap-[2px] rounded-full border p-[3px] ${dark ? 'border-[#F3EEE9]/25' : 'border-[#1D1B17]/15'}`}
+      role="group"
+      aria-label={t.hero.langAria}
+    >
+      {LOCALES.map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => setLocale(l)}
+          aria-pressed={locale === l}
+          className={`h-[26px] rounded-full px-[9px] text-[12px] font-semibold uppercase leading-none tracking-[0.06em] transition-colors duration-300 ${
+            locale === l
+              ? 'bg-[#1D1B17] text-[#F3EEE9]'
+              : dark
+                ? 'text-[#F3EEE9]/65 hover:text-[#F3EEE9]'
+                : 'text-[#1D1B17]/55 hover:text-[#1D1B17]'
+          }`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function DesktopNav({ show }: { show: boolean }) {
+  const { t } = useI18n()
   const s = useDesignScale()
   const { scrolled, hidden } = useNavState()
   return (
@@ -326,10 +349,10 @@ function DesktopNav({ show }: { show: boolean }) {
         }}
       >
         <a href="#top" onClick={(e) => goTo(e, '#top')} className="font-['Allura',cursive] text-[40px] leading-none text-[#1D1B17]">
-          Aurel
+          {t.hero.loaderLabel}
         </a>
-        <nav aria-label="Navigation principale" className="flex items-center gap-[40px]">
-          {NAV.map((n) => (
+        <nav aria-label={t.hero.navAriaDesktop} className="flex items-center gap-[32px]">
+          {t.hero.nav.map((n) => (
             <a
               key={n.label}
               href={n.href}
@@ -339,8 +362,9 @@ function DesktopNav({ show }: { show: boolean }) {
               {n.label}
             </a>
           ))}
+          <LangSwitch />
           <Button href="#contact" onClick={(e) => goTo(e, '#contact')} variant="clay" className="h-[42px] px-[20px] text-[14px]">
-            Parler à un courtier
+            {t.hero.cta}
           </Button>
         </nav>
       </div>
@@ -349,6 +373,7 @@ function DesktopNav({ show }: { show: boolean }) {
 }
 
 function MobileNav({ show }: { show: boolean }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const { scrolled, hidden } = useNavState(open)
   return (
@@ -366,25 +391,28 @@ function MobileNav({ show }: { show: boolean }) {
       >
         <div className="flex h-[52px] items-center justify-between md:h-[60px]">
           <a href="#top" onClick={(e) => goTo(e, '#top')} className="font-['Allura',cursive] text-[34px] leading-none md:text-[40px]">
-            Aurel
+            {t.hero.loaderLabel}
           </a>
-          <button
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label="Menu"
-            className="flex h-[38px] items-center gap-[8px] rounded-full bg-[#1D1B17] px-[14px] text-[13px] font-medium text-[#F3EEE9]"
-          >
-            <span className="relative block h-[8px] w-[14px]">
-              <span className="absolute left-0 top-0 h-[1.5px] w-full bg-current transition-transform duration-300" style={{ transform: open ? 'translateY(3.25px) rotate(45deg)' : 'none' }} />
-              <span className="absolute bottom-0 left-0 h-[1.5px] w-full bg-current transition-transform duration-300" style={{ transform: open ? 'translateY(-3.25px) rotate(-45deg)' : 'none' }} />
-            </span>
-            {open ? 'Fermer' : 'Menu'}
-          </button>
+          <div className="flex items-center gap-[8px]">
+            <LangSwitch />
+            <button
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label={t.hero.menuLabel}
+              className="flex h-[38px] items-center gap-[8px] rounded-full bg-[#1D1B17] px-[14px] text-[13px] font-medium text-[#F3EEE9]"
+            >
+              <span className="relative block h-[8px] w-[14px]">
+                <span className="absolute left-0 top-0 h-[1.5px] w-full bg-current transition-transform duration-300" style={{ transform: open ? 'translateY(3.25px) rotate(45deg)' : 'none' }} />
+                <span className="absolute bottom-0 left-0 h-[1.5px] w-full bg-current transition-transform duration-300" style={{ transform: open ? 'translateY(-3.25px) rotate(-45deg)' : 'none' }} />
+              </span>
+              {open ? t.hero.close : t.hero.menu}
+            </button>
+          </div>
         </div>
         <div className="grid overflow-hidden transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: open ? '1fr' : '0fr' }}>
-          <nav aria-label="Navigation mobile" className="min-h-0">
+          <nav aria-label={t.hero.navAriaMobile} className="min-h-0">
             <div className="flex flex-col pb-[16px] pt-[4px]">
-              {NAV.map((n) => (
+              {t.hero.nav.map((n) => (
                 <a
                   key={n.label}
                   href={n.href}
@@ -446,22 +474,21 @@ function Fade({ show, delay = 0, children, className = '', style }: { show: bool
 }
 
 function StudioCard({ mobile }: { mobile?: boolean }) {
+  const { t } = useI18n()
   return (
     <div className={`group flex gap-[14px] rounded-[20px] bg-[#F6F3EF]/85 p-[10px] shadow-[0_24px_60px_-30px_rgba(29,26,23,0.45)] backdrop-blur-md ${mobile ? 'flex-col' : ''}`}>
       <div className={`relative shrink-0 overflow-hidden rounded-[14px] ${mobile ? 'h-[160px] w-full' : 'h-[176px] w-[200px]'}`}>
         <img
           src={IMG.card}
-          alt="Étagère ensoleillée avec un dessin encadré, des vases sombres et des dossiers"
+          alt={t.hero.cardAlt}
           className="h-full w-full object-cover object-[50%_60%] transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
         />
       </div>
       <div className={`flex flex-1 flex-col ${mobile ? 'px-[6px] pb-[6px]' : 'py-[6px] pr-[6px]'}`}>
-        <p className="text-[13px] font-semibold text-[#B5522E]">Entretien gratuit · Du lundi au vendredi</p>
-        <p className="mt-[6px] text-[15px] font-medium leading-[1.4] text-[#1D1B17]">
-          Rencontrez un courtier, faites évaluer votre capacité de financement et recevez une première comparaison sans engagement.
-        </p>
+        <p className="text-[13px] font-semibold text-[#B5522E]">{t.hero.cardEyebrow}</p>
+        <p className="mt-[6px] text-[15px] font-medium leading-[1.4] text-[#1D1B17]">{t.hero.cardText}</p>
         <Button href="#contact" onClick={(e) => goTo(e, '#contact')} variant="clay" className={`h-[44px] w-full text-[15px] ${mobile ? 'mt-[14px]' : 'mt-auto'}`}>
-          Prendre rendez-vous
+          {t.hero.cardCta}
         </Button>
       </div>
     </div>
@@ -481,16 +508,16 @@ function Facts({ items, show, delay, align = 'left' }: { items: string[]; show: 
   )
 }
 
-const HEADLINE_1 = 'Des financements clairs,'
-const HEADLINE_2 = 'des projets durables.'
-const INTRO =
-  'Nous sommes un cabinet de courtage basé à Vaduz, au Liechtenstein. Nous mettons en relation particuliers, entrepreneurs et investisseurs avec des banques et établissements agréés en Europe, et suivons chaque dossier jusqu’à la signature.'
 
 /* --------------------------------------------------------------------------
    Desktop: always exactly one screen tall. Content is drawn on a 1600-wide
    board scaled to fit; the wordmark sits at the top, the story at the bottom.
    -------------------------------------------------------------------------- */
 function HeroDesktop({ show }: { show: boolean }) {
+  const { t } = useI18n()
+  const HEADLINE_1 = t.hero.headline1
+  const HEADLINE_2 = t.hero.headline2
+  const INTRO = t.hero.intro
   const { w, h } = useViewport()
   const s = Math.min(w / 1600, h / 860)
   const W = w / s
@@ -507,7 +534,7 @@ function HeroDesktop({ show }: { show: boolean }) {
         <div ref={bg} className="absolute inset-0 overflow-hidden">
           <img
             src={IMG.hero}
-            alt="Bureau de conseil lumineux avec table en chêne et vue sur les montagnes de Vaduz"
+            alt={t.hero.heroAlt}
             className="h-full w-full object-cover object-[50%_55%]"
             style={{ transform: show ? 'scale(1)' : 'scale(1.12)', transition: 'transform 2200ms cubic-bezier(0.16,1,0.3,1)' }}
           />
@@ -546,7 +573,7 @@ function HeroDesktop({ show }: { show: boolean }) {
               onClick={(e) => goTo(e, '#projects')}
               className="group mt-[16px] inline-flex items-center gap-[10px] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-[3px] text-[15px] font-semibold text-[#1D1B17] transition-[background-size] duration-500 hover:bg-[length:100%_1px]"
             >
-              Voir les dossiers
+              {t.hero.discover}
               <ArrowIcon className="h-[14px] w-[14px] transition-transform duration-500 group-hover:-rotate-45 group-hover:translate-x-[3px]" />
             </a>
           </Fade>
@@ -556,8 +583,8 @@ function HeroDesktop({ show }: { show: boolean }) {
           </Fade>
 
           <div className="absolute flex items-center justify-between border-t border-[#1D1B17]/10 pt-[14px]" style={at(40, H - 62, W - 80)}>
-            <Facts items={FACTS_LEFT} show={show} delay={900} />
-            <Facts items={FACTS_RIGHT} show={show} delay={1000} align="right" />
+            <Facts items={t.hero.factsLeft} show={show} delay={900} />
+            <Facts items={t.hero.factsRight} show={show} delay={1000} align="right" />
           </div>
         </div>
       </div>
@@ -570,6 +597,10 @@ function HeroDesktop({ show }: { show: boolean }) {
    Mobile & tablet
    -------------------------------------------------------------------------- */
 function HeroMobile({ show }: { show: boolean }) {
+  const { t } = useI18n()
+  const HEADLINE_1 = t.hero.headline1
+  const HEADLINE_2 = t.hero.headline2
+  const INTRO = t.hero.intro
   const { w, h } = useViewport()
   const section = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -582,7 +613,7 @@ function HeroMobile({ show }: { show: boolean }) {
     <section id="top" ref={section} className="relative w-full overflow-hidden bg-[#F3EEE9]" style={{ minHeight: H }}>
       <div ref={content} className="relative flex flex-col" style={{ minHeight: H }}>
         <div ref={bg} className="absolute inset-0 overflow-hidden">
-          <img src={IMG.hero} alt="Bureau de conseil lumineux avec table en chêne" className="h-full w-full object-cover object-[62%_50%]" />
+          <img src={IMG.hero} alt={t.hero.heroAltMobile} className="h-full w-full object-cover object-[62%_50%]" />
           <div className="absolute inset-0 bg-[#D9C1A0] opacity-[0.3] mix-blend-multiply" />
         </div>
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(243,239,232,0.95)_0%,rgba(243,239,232,0.55)_20%,rgba(243,239,232,0.3)_30%,rgba(243,239,232,0.88)_44%,rgba(243,239,232,0.97)_100%)]" />
@@ -612,7 +643,7 @@ function HeroMobile({ show }: { show: boolean }) {
             <StudioCard mobile={w < 768} />
           </Fade>
           <div className="mt-[22px] border-t border-[#1D1B17]/10 pt-[12px]">
-            <Facts items={[FACTS_RIGHT[0], FACTS_RIGHT[1], FACTS_RIGHT[2]]} show={show} delay={900} />
+            <Facts items={t.hero.factsRight} show={show} delay={900} />
           </div>
         </div>
       </div>

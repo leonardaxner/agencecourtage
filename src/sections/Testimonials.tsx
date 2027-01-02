@@ -6,46 +6,16 @@
    Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
    ========================================================================== */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useI18n } from '../i18n'
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap'
 
-const REVIEWS = [
-  {
-    name: 'Elena Brunner',
-    role: 'Propriétaire, Vaduz',
-    quote: 'Aurel a comparé cinq établissements en deux semaines et obtenu un taux nettement meilleur que celui de notre banque historique.',
-    img: '/images/client-1.jpg',
-    pos: '50% 25%',
-  },
-  {
-    name: 'Thomas Meier',
-    role: 'Dirigeant d’une PME, Schaan',
-    quote: 'Le dossier de notre entreprise a été présenté avec une précision remarquable. Le financement a été signé avant la fin du trimestre.',
-    img: '/images/client-2.jpg',
-    pos: '50% 20%',
-  },
-  {
-    name: 'Sophie Laurent',
-    role: 'Investisseuse, Genève',
-    quote: 'Une approche calme et transparente : chaque hypothèse était chiffrée, aucun frais caché, un vrai suivi jusqu’à la signature.',
-    img: '/images/client-3.jpg',
-    pos: '50% 20%',
-  },
-  {
-    name: 'Andreas Keller',
-    role: 'Architecte, Zurich',
-    quote: 'Pour mon projet de construction, ils ont trouvé un montage que trois banques avaient écarté sans même l’étudier.',
-    img: '/images/client-4.jpg',
-    pos: '55% 25%',
-  },
-  {
-    name: 'Nadia Rossi',
-    role: 'Directrice financière, Milan',
-    quote: 'Nous cherchions un partenaire fiable pour un financement transfrontalier. La coordination entre les établissements a été irréprochable.',
-    img: '/images/client-5.jpg',
-    pos: '50% 30%',
-  },
-]
+type Review = { name: string; role: string; quote: string; img: string; alt: string; pos: string }
+
+function useReviewsCopy() {
+  const { t } = useI18n()
+  return { tm: t.testimonials, REVIEWS: t.testimonials.items as Review[] }
+}
 
 const CARD_W = 300
 const CARD_X = [860, 1220, 860, 1220, 860]
@@ -58,8 +28,9 @@ const FRAME_H = 2460
    Pieces
    -------------------------------------------------------------------------- */
 function Stars({ className = '' }: { className?: string }) {
+  const { tm } = useReviewsCopy()
   return (
-    <span className={`flex gap-[3px] text-[#B5522E] ${className}`} aria-label="5 out of 5">
+    <span className={`flex gap-[3px] text-[#B5522E] ${className}`} aria-label={tm.starsLabel}>
       {Array.from({ length: 5 }).map((_, i) => (
         <svg key={i} viewBox="0 0 20 20" className="h-[14px] w-[14px]" fill="currentColor" aria-hidden>
           <path d="m10 1.5 2.6 5.5 6 .7-4.4 4.1 1.1 6-5.3-3-5.3 3 1.1-6L1.4 7.7l6-.7z" />
@@ -69,13 +40,13 @@ function Stars({ className = '' }: { className?: string }) {
   )
 }
 
-function Card({ r, mobile }: { r: (typeof REVIEWS)[number]; mobile?: boolean }) {
+function Card({ r, mobile }: { r: Review; mobile?: boolean }) {
   return (
     <article className="group rounded-[22px] bg-[#FBF8F5] p-[10px] shadow-[0_30px_60px_-30px_rgba(29,26,23,0.45)]">
       <div className={`overflow-hidden rounded-[16px] ${mobile ? 'h-[260px]' : 'h-[300px]'}`}>
         <img
           src={r.img}
-          alt={`Portrait de ${r.name}`}
+          alt={r.alt}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
@@ -94,6 +65,7 @@ function Card({ r, mobile }: { r: (typeof REVIEWS)[number]; mobile?: boolean }) 
 
 /** Card scrolls natively with the page; a small compositor-driven drift varies its pace */
 function FloatingCard({ i, section }: { i: number; section: React.RefObject<HTMLElement> }) {
+  const { REVIEWS } = useReviewsCopy()
   const ref = useRef<HTMLDivElement>(null)
   const d = DRIFT[i]
   useViewAnim(
@@ -114,6 +86,7 @@ function FloatingCard({ i, section }: { i: number; section: React.RefObject<HTML
    Desktop
    -------------------------------------------------------------------------- */
 function TestimonialsDesktop() {
+  const { tm, REVIEWS } = useReviewsCopy()
   const { w, h } = useViewport()
   const s = w / 1600
   const sec = useRef<HTMLElement>(null)
@@ -124,16 +97,16 @@ function TestimonialsDesktop() {
         <div className="sticky top-0 flex items-center" style={{ height: h }}>
           <div style={{ width: 780, transform: `scale(${s})`, transformOrigin: 'left center', paddingLeft: 80 }}>
             <Reveal>
-              <Label>Paroles de clients</Label>
+              <Label>{tm.label}</Label>
             </Reveal>
             <Reveal delay={120}>
               <h2 className="mt-[22px] text-[84px] font-medium leading-[1] tracking-[-0.045em] text-[#1D1B17]">
-                La parole à ceux dont nous finançons les projets.
+                {tm.heading}
               </h2>
             </Reveal>
             <Reveal delay={220}>
               <p className="mt-[26px] max-w-[440px] text-[18px] leading-[1.55] text-[#1D1B17]/60">
-                Particuliers, dirigeants et investisseurs, quelques mois après la signature de leur financement.
+                {tm.intro}
               </p>
             </Reveal>
           </div>
@@ -153,12 +126,13 @@ function TestimonialsDesktop() {
    Mobile & tablet
    -------------------------------------------------------------------------- */
 function TestimonialsMobile() {
+  const { tm, REVIEWS } = useReviewsCopy()
   return (
     <section className="bg-[#F2EEE8]">
       <div className="mx-auto max-w-[760px] px-[20px] pb-[64px] pt-[64px] md:px-[40px] md:pb-[88px] md:pt-[88px]">
         <Reveal>
-          <Label>Paroles de clients</Label>
-          <h2 className="mt-[16px] text-[38px] font-medium leading-[1.04] tracking-[-0.04em] md:text-[54px]">La parole à ceux dont nous finançons les projets.</h2>
+          <Label>{tm.label}</Label>
+          <h2 className="mt-[16px] text-[38px] font-medium leading-[1.04] tracking-[-0.04em] md:text-[54px]">{tm.heading}</h2>
         </Reveal>
         <div className="mt-[30px] grid gap-[22px] md:grid-cols-2 md:gap-[24px]">
           {REVIEWS.map((r, i) => (
